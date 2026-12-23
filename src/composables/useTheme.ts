@@ -7,8 +7,10 @@ export function useTheme(options: {
 }) {
   watchEffect(() => {
     const theme = getTheme(options.themeId.value)
-    const headerPlayer = options.sidesSwapped?.value ? 'B' : 'A'
-    applyThemeToDocument(theme, { headerPlayer })
+    const swapped = options.sidesSwapped?.value ?? false
+    const headerPlayer = swapped ? 'B' : 'A'
+    const bottomPlayer = swapped ? 'A' : 'B'
+    applyThemeToDocument(theme, { headerPlayer, bottomPlayer })
   })
 
   return {

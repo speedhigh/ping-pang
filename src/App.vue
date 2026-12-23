@@ -4,7 +4,7 @@ import { useTheme } from './composables/useTheme'
 import { useTableChromeOffset } from './composables/useTableChromeOffset'
 import { playVictorySound, unlockVictorySound } from './composables/useVictorySound'
 import type { MatchFormat, PlayerId } from './types/game'
-import { applyOverlayStatusBar, getTheme, restoreStatusBar } from './themes/config'
+import { applyOverlayStatusBar, getTheme, restoreScoreboardStatusBar } from './themes/config'
 import type { LayoutDirection, LayoutDirectionPreset, LayoutDirectionTarget } from './utils/layoutDirection'
 import { matchFormatLabel } from './utils/scoring'
 
@@ -98,11 +98,11 @@ const victoryOverlayOpen = computed(
 
 watchEffect(() => {
   const theme = getTheme(themeId.value)
-  const headerPlayer = sidesSwapped.value ? 'B' : 'A'
+  const bottomPlayer = sidesSwapped.value ? 'A' : 'B'
   if (overlayOpen.value) {
     applyOverlayStatusBar(theme)
   } else {
-    restoreStatusBar(theme, headerPlayer)
+    restoreScoreboardStatusBar(theme, bottomPlayer)
   }
 
   if (victoryOverlayOpen.value) {

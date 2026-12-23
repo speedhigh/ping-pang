@@ -126,13 +126,21 @@ export function getTheme(id: string): ThemeConfig {
   return THEMES.find((t) => t.id === id) ?? THEMES[0]!
 }
 
+function playerBg(theme: ThemeConfig, player: 'A' | 'B') {
+  return player === 'B' ? theme.playerB : theme.playerA
+}
+
 export function applyThemeToDocument(
   theme: ThemeConfig,
-  options?: { headerPlayer?: 'A' | 'B' },
+  options?: { headerPlayer?: 'A' | 'B'; bottomPlayer?: 'A' | 'B' },
 ) {
   const root = document.documentElement
   const headerPlayer = options?.headerPlayer ?? 'A'
-  const headerBg = headerPlayer === 'B' ? theme.playerB : theme.playerA
+  const bottomPlayer = options?.bottomPlayer ?? 'B'
+  const topPlayer: 'A' | 'B' = bottomPlayer === 'A' ? 'B' : 'A'
+  const headerBg = playerBg(theme, headerPlayer)
+  const bottomBg = playerBg(theme, bottomPlayer)
+  const topBg = playerBg(theme, topPlayer)
   root.dataset.theme = theme.id
   root.style.setProperty('--player-a-bg', theme.playerA)
   root.style.setProperty('--player-b-bg', theme.playerB)
@@ -153,14 +161,15 @@ export function applyThemeToDocument(
     '--score-box-gradient',
     `linear-gradient(180deg, ${theme.playerA} 0%, ${theme.playerB} 100%)`,
   )
-  setMetaThemeColor(headerBg)
+  root.style.setProperty('--table-bottom-bg', bottomBg)
+  root.style.setProperty('--table-top-bg', topBg)
 }
 
 export function applyOverlayStatusBar(theme: ThemeConfig) {
   setMetaThemeColor(theme.overlayStatusBarColor)
 }
 
-export function restoreStatusBar(theme: ThemeConfig, headerPlayer: 'A' | 'B' = 'A') {
-  const headerBg = headerPlayer === 'B' ? theme.playerB : theme.playerA
-  setMetaThemeColor(headerBg)
+/** 计分主界面：状态栏 / Home 条区域与屏幕下半场同色 */
+export function restoreScoreboardStatusBar(theme: ThemeConfig, bottomPlayer: 'A' | 'B' = 'B') {
+  setMetaThemeColor(playerBg(theme, bottomPlayer))
 }

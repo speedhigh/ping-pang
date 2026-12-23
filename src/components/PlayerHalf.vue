@@ -41,7 +41,8 @@ const ariaLabel = computed(() => {
     type="button"
     class="player-half relative flex h-full w-full min-h-0 items-center justify-center overflow-hidden border-0 p-0 outline-none"
     :class="[
-      playerId === 'A' ? 'bg-[var(--player-a-bg)]' : 'bg-[var(--player-b-bg)] player-half--safe-bottom',
+      playerId === 'A' ? 'bg-[var(--player-a-bg)]' : 'bg-[var(--player-b-bg)]',
+      half === 'bottom' ? 'player-half--safe-bottom' : '',
       { 'player-half--game-point': hasGamePoint },
     ]"
     :aria-label="ariaLabel"

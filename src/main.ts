@@ -1,22 +1,31 @@
 import { createApp } from 'vue'
-import { applyThemeToDocument, getTheme } from './themes/config'
+import { applyThemeToDocument, getTheme, restoreScoreboardStatusBar } from './themes/config'
 import { DEFAULT_THEME_ID } from './types/game'
 import './style.css'
 import App from './App.vue'
 
-function initialThemeId(): string {
+function readPersistedState(): { themeId: string; bottomPlayer: 'A' | 'B' } {
   try {
     const raw = localStorage.getItem('ping-pang-state')
     if (raw) {
-      const parsed = JSON.parse(raw) as { themeId?: string }
-      if (parsed.themeId) return parsed.themeId
+      const parsed = JSON.parse(raw) as { themeId?: string; sidesSwapped?: boolean }
+      const themeId = parsed.themeId ?? DEFAULT_THEME_ID
+      const bottomPlayer: 'A' | 'B' = parsed.sidesSwapped ? 'A' : 'B'
+      return { themeId, bottomPlayer }
     }
   } catch {
     /* ignore */
   }
-  return DEFAULT_THEME_ID
+  return { themeId: DEFAULT_THEME_ID, bottomPlayer: 'B' }
 }
 
-applyThemeToDocument(getTheme(initialThemeId()))
+const boot = readPersistedState()
+const swapped = boot.bottomPlayer === 'A'
+const bootTheme = getTheme(boot.themeId)
+applyThemeToDocument(bootTheme, {
+  headerPlayer: swapped ? 'B' : 'A',
+  bottomPlayer: boot.bottomPlayer,
+})
+restoreScoreboardStatusBar(bootTheme, boot.bottomPlayer)
 
 createApp(App).mount('#app')
