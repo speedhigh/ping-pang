@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import { applyThemeToDocument, getTheme, restoreScoreboardStatusBar } from './themes/config'
+import { applyThemeToDocument, getTheme, syncScoreboardBottomChrome } from './themes/config'
 import { DEFAULT_THEME_ID } from './types/game'
 import './style.css'
 import App from './App.vue'
@@ -26,6 +26,6 @@ applyThemeToDocument(bootTheme, {
   headerPlayer: swapped ? 'B' : 'A',
   bottomPlayer: boot.bottomPlayer,
 })
-restoreScoreboardStatusBar(bootTheme, boot.bottomPlayer)
+syncScoreboardBottomChrome(bootTheme, boot.bottomPlayer)
 
 createApp(App).mount('#app')

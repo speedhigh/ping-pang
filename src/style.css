@@ -54,19 +54,6 @@ body,
     sans-serif;
 }
 
-/* 底部 Home 条区域：与屏幕下半场选手色一致 */
-html::after {
-  content: '';
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: env(safe-area-inset-bottom, 0px);
-  background: var(--table-bottom-bg);
-  pointer-events: none;
-  z-index: 0;
-}
-
 button {
   -webkit-tap-highlight-color: transparent;
 }

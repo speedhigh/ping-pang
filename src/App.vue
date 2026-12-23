@@ -4,7 +4,7 @@ import { useTheme } from './composables/useTheme'
 import { useTableChromeOffset } from './composables/useTableChromeOffset'
 import { playVictorySound, unlockVictorySound } from './composables/useVictorySound'
 import type { MatchFormat, PlayerId } from './types/game'
-import { applyOverlayStatusBar, getTheme, restoreScoreboardStatusBar } from './themes/config'
+import { applyOverlayStatusBar, getTheme, syncScoreboardBottomChrome } from './themes/config'
 import type { LayoutDirection, LayoutDirectionPreset, LayoutDirectionTarget } from './utils/layoutDirection'
 import { matchFormatLabel } from './utils/scoring'
 
@@ -99,21 +99,25 @@ const victoryOverlayOpen = computed(
 watchEffect(() => {
   const theme = getTheme(themeId.value)
   const bottomPlayer = sidesSwapped.value ? 'A' : 'B'
-  if (overlayOpen.value) {
-    applyOverlayStatusBar(theme)
-  } else {
-    restoreScoreboardStatusBar(theme, bottomPlayer)
-  }
 
   if (victoryOverlayOpen.value) {
     document.documentElement.classList.add('victory-overlay-open')
     document.documentElement.style.background = theme.panelBg
     document.body.style.background = theme.panelBg
-  } else {
-    document.documentElement.classList.remove('victory-overlay-open')
-    document.documentElement.style.background = ''
-    document.body.style.background = ''
+    applyOverlayStatusBar(theme)
+    return
   }
+
+  document.documentElement.classList.remove('victory-overlay-open')
+
+  if (overlayOpen.value) {
+    applyOverlayStatusBar(theme)
+    document.documentElement.style.background = theme.panelBg
+    document.body.style.background = theme.panelBg
+    return
+  }
+
+  syncScoreboardBottomChrome(theme, bottomPlayer)
 })
 
 watch(winEvent, (event, prev) => {

@@ -126,8 +126,22 @@ export function getTheme(id: string): ThemeConfig {
   return THEMES.find((t) => t.id === id) ?? THEMES[0]!
 }
 
-function playerBg(theme: ThemeConfig, player: 'A' | 'B') {
+export function playerThemeBg(theme: ThemeConfig, player: 'A' | 'B') {
   return player === 'B' ? theme.playerB : theme.playerA
+}
+
+function playerBg(theme: ThemeConfig, player: 'A' | 'B') {
+  return playerThemeBg(theme, player)
+}
+
+/** 计分页：底栏安全区、meta theme-color、文档底色与屏幕下半场一致 */
+export function syncScoreboardBottomChrome(theme: ThemeConfig, bottomPlayer: 'A' | 'B') {
+  const bottomBg = playerBg(theme, bottomPlayer)
+  const root = document.documentElement
+  root.style.setProperty('--table-bottom-bg', bottomBg)
+  root.style.background = bottomBg
+  document.body.style.background = bottomBg
+  setMetaThemeColor(bottomBg)
 }
 
 export function applyThemeToDocument(
@@ -169,7 +183,3 @@ export function applyOverlayStatusBar(theme: ThemeConfig) {
   setMetaThemeColor(theme.overlayStatusBarColor)
 }
 
-/** 计分主界面：状态栏 / Home 条区域与屏幕下半场同色 */
-export function restoreScoreboardStatusBar(theme: ThemeConfig, bottomPlayer: 'A' | 'B' = 'B') {
-  setMetaThemeColor(playerBg(theme, bottomPlayer))
-}
